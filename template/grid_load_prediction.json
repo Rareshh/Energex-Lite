@@ -1,0 +1,489 @@
+{
+  "biddingZoneDomain": "10YRO-TEL------P",
+  "periodStart": "yyyy-MM-ddTHH:mm",
+  "periodEnd": "yyyy-MM-ddTHH:mm",
+  "resolution": "PT15M",
+  "quantityMeasureUnit": "MWH",
+  "points": [
+    {
+      "intervalIndex": 1,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 2,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 3,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 4,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 5,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 6,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 7,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 8,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 9,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 10,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 11,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 12,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 13,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 14,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 15,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 16,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 17,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 18,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 19,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 20,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 21,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 22,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 23,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 24,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 25,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 26,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 27,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 28,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 29,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 30,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 31,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 32,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 33,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 34,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 35,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 36,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 37,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 38,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 39,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 40,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 41,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 42,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 43,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 44,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 45,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 46,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 47,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 48,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 49,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 50,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 51,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 52,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 53,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 54,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 55,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 56,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 57,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 58,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 59,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 60,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 61,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 62,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 63,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 64,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 65,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 66,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 67,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 68,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 69,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 70,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 71,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 72,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 73,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 74,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 75,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 76,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 77,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 78,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 79,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 80,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 81,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 82,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 83,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 84,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 85,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 86,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 87,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 88,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 89,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 90,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 91,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 92,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 93,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 94,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 95,
+      "quantity": null,
+      "reservesRequiredMW": null
+    },
+    {
+      "intervalIndex": 96,
+      "quantity": null,
+      "reservesRequiredMW": null
+    }
+  ]
+}
