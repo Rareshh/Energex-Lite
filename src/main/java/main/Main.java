@@ -8,6 +8,9 @@ import fileio.InputLoader;
 import java.io.File;
 import java.io.IOException;
 
+import repository.DataRepository;
+import java.time.LocalDateTime;
+
 /**
  * The entry point to this homework. It runs the checker that tests your implementation.
  */
@@ -30,6 +33,91 @@ public final class Main {
         InputLoader inputLoader = new InputLoader(inputPath);
         ArrayNode output = MAPPER.createArrayNode();
 
+        boolean importData = false;
+        DataRepository repository = new DataRepository();
+
+        for (var command : inputLoader.getCommands()) {
+            String name = command.getCommand();
+
+            switch (name) {
+                case "startImport":
+                    importData = true;
+                    break;
+
+                case "stopImport":
+                    importData = false;
+                    break;
+
+                case "import":
+                    /* In progress */
+                    if (importData) {
+                        for (var point : command.getParameters().getData()) {
+                            if ("DAM_PRICE".equals(point.id())) {
+                                repository.saveDamPrice(point);
+                            }
+                        }
+                    }
+                    break;
+
+                case "patch":
+                    /* In progress */
+                    break;
+
+                case "get":
+                    /* In progress */
+                    var parameters = command.getParameters();
+                    String target = parameters.getTarget();
+
+                    LocalDateTime to;
+                    LocalDateTime from;
+
+                    if (target != null) {
+                        from = LocalDateTime.parse(target);
+                        to = from.plusMinutes(15);
+                    } else {
+                        from = LocalDateTime.parse(parameters.getStart());
+                        to = LocalDateTime.parse(parameters.getEnd());
+                    }
+
+                    var response = MAPPER.createObjectNode();
+                    response.put("command", "get");
+                    response.put("timestamp", command.getTimestamp());
+                    response.put("from", from.toString());
+                    response.put("to", to.toString());
+
+                    var day = response.putArray("data").addObject();
+                    day.put("id", parameters.getDataType());
+                    day.put("date", from.toLocalDate().toString());
+                    var intervals = day.putArray("data");
+
+                    for (LocalDateTime current = from; current.isBefore(to); current = current.plusMinutes(15)) {
+                        var point = repository.findDamPrice(current);
+                        if (point == null) {
+                            continue;
+                        }
+
+                        LocalDateTime intervalEnd = current.plusMinutes(15);
+                        int minutesSinceMidnight = current.getHour() * 60 + current.getMinute();
+
+                        var interval = intervals.addObject();
+                        interval.put("interval", current.toLocalTime() + " - " + intervalEnd.toLocalTime());
+                        interval.put("intervalIndex", minutesSinceMidnight / 15 + 1);
+                        interval.put("priceAmount", point.priceAmount());
+                    }
+
+                    if (intervals.isEmpty()) {
+                        response.put("status", "WARNING");
+                        response.putNull("data");
+                        response.put("message", "Data is not yet available. Try again later.");
+                    } else {
+                        response.put("status", "SUCCESS");
+                    }
+
+                    output.add(response);
+
+                    break;
+            }
+        }
         /*
          * TODO Implement your function here
          *
