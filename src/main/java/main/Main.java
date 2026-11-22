@@ -52,9 +52,9 @@ public final class Main {
                     /* In progress */
                     if (importData) {
                         for (var point : command.getParameters().getData()) {
+                            String message;
                             if ("DAM_PRICE".equals(point.id())) {
                                 Double price = point.priceAmount();
-                                String message;
 
                                 if (price == null) {
                                     message = "PriceAmount is null; interval skipped.";
@@ -64,28 +64,44 @@ public final class Main {
                                     repository.save(point);
                                     continue;
                                 }
-
-                                String[] times = point.interval().split("-");
-                                String startTime = times[0].trim();
-                                String endTime = times[1].trim();
-
-                                LocalDateTime start = LocalDateTime.parse(point.date() + "T" + startTime);
-                                int minutesSinceMidnight = start.getHour() * 60 + start.getMinute();
-
-                                var warning = MAPPER.createObjectNode();
-                                warning.put("command", command.getCommand());
-                                warning.put("timestamp", command.getTimestamp());
-                                warning.put("status", "WARNING");
-                                warning.put("id", point.id());
-                                warning.put("date", point.date());
-                                warning.put("interval", startTime + " - " + endTime);
-                                warning.put("intervalIndex", minutesSinceMidnight / 15 + 1);
-                                warning.put("message", message);
-
-                                output.add(warning);
                             } else if ("DAM_PRICE_PREDICTION".equals(point.id())) {
+                                Double predictedPrice = point.predictedPriceEurMwh();
+                                Double probability = point.spikeProbability();
 
+                                if (predictedPrice == null) {
+                                    message = "PredictedPriceEurMwh is null; interval skipped.";
+                                } else if (predictedPrice < -500 || predictedPrice > 4000) {
+                                    message = "PredictedPriceEurMwh " + predictedPrice + " is outside the market range [-500, 4000] EUR/MWh; interval skipped.";
+                                } else if (probability == null) {
+                                    message = "SpikeProbability is null; interval skipped.";
+                                } else if (probability < 0.0 || probability > 1.0) {
+                                    message = "SpikeProbability " + probability + " is outside the valid range [0.0, 1.0]; interval skipped.";
+                                } else {
+                                    repository.save(point);
+                                    continue;
+                                }
+                            } else {
+                                continue;
                             }
+
+                            String[] times = point.interval().split("-");
+                            String startTime = times[0].trim();
+                            String endTime = times[1].trim();
+
+                            LocalDateTime start = LocalDateTime.parse(point.date() + "T" + startTime);
+                            int minutesSinceMidnight = start.getHour() * 60 + start.getMinute();
+
+                            var warning = MAPPER.createObjectNode();
+                            warning.put("command", command.getCommand());
+                            warning.put("timestamp", command.getTimestamp());
+                            warning.put("status", "WARNING");
+                            warning.put("id", point.id());
+                            warning.put("date", point.date());
+                            warning.put("interval", startTime + " - " + endTime);
+                            warning.put("intervalIndex", minutesSinceMidnight / 15 + 1);
+                            warning.put("message", message);
+
+                            output.add(warning);
                         }
                     }
                     break;
@@ -98,6 +114,7 @@ public final class Main {
                     /* In progress */
                     var parameters = command.getParameters();
                     String target = parameters.getTarget();
+                    String type = parameters.getDataType();
 
                     LocalDateTime to;
                     LocalDateTime from;
@@ -122,7 +139,7 @@ public final class Main {
                     var intervals = day.putArray("data");
 
                     for (LocalDateTime current = from; current.isBefore(to); current = current.plusMinutes(15)) {
-                        var point = repository.find(parameters.getDataType(), current);
+                        var point = repository.find(type, current);
                         if (point == null) {
                             continue;
                         }
@@ -133,7 +150,12 @@ public final class Main {
                         var interval = intervals.addObject();
                         interval.put("interval", current.toLocalTime() + " - " + intervalEnd.toLocalTime());
                         interval.put("intervalIndex", minutesSinceMidnight / 15 + 1);
-                        interval.put("priceAmount", point.priceAmount());
+                        if ("DAM_PRICE".equals(type)) {
+                            interval.put("priceAmount", point.priceAmount());
+                        } else if ("DAM_PRICE_PREDICTION".equals(type)) {
+                            interval.put("predictedPriceEurMwh", point.predictedPriceEurMwh());
+                            interval.put("spikeProbability", point.spikeProbability());
+                        }
                     }
 
                     if (intervals.isEmpty()) {
