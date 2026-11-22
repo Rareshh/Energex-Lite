@@ -53,7 +53,38 @@ public final class Main {
                     if (importData) {
                         for (var point : command.getParameters().getData()) {
                             if ("DAM_PRICE".equals(point.id())) {
-                                repository.saveDamPrice(point);
+                                Double price = point.priceAmount();
+                                String message;
+
+                                if (price == null) {
+                                    message = "PriceAmount is null; interval skipped.";
+                                } else if (price < -500 || price > 4000) {
+                                    message = "PriceAmount " + price + " is outside the market range [-500, 4000] EUR/MWh; interval skipped.";
+                                } else {
+                                    repository.save(point);
+                                    continue;
+                                }
+
+                                String[] times = point.interval().split("-");
+                                String startTime = times[0].trim();
+                                String endTime = times[1].trim();
+
+                                LocalDateTime start = LocalDateTime.parse(point.date() + "T" + startTime);
+                                int minutesSinceMidnight = start.getHour() * 60 + start.getMinute();
+
+                                var warning = MAPPER.createObjectNode();
+                                warning.put("command", command.getCommand());
+                                warning.put("timestamp", command.getTimestamp());
+                                warning.put("status", "WARNING");
+                                warning.put("id", point.id());
+                                warning.put("date", point.date());
+                                warning.put("interval", startTime + " - " + endTime);
+                                warning.put("intervalIndex", minutesSinceMidnight / 15 + 1);
+                                warning.put("message", message);
+
+                                output.add(warning);
+                            } else if ("DAM_PRICE_PREDICTION".equals(point.id())) {
+
                             }
                         }
                     }
@@ -91,7 +122,7 @@ public final class Main {
                     var intervals = day.putArray("data");
 
                     for (LocalDateTime current = from; current.isBefore(to); current = current.plusMinutes(15)) {
-                        var point = repository.findDamPrice(current);
+                        var point = repository.find(parameters.getDataType(), current);
                         if (point == null) {
                             continue;
                         }

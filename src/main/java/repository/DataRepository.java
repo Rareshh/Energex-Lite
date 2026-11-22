@@ -5,17 +5,61 @@ import fileio.MarketDataInput;
 import java.time.LocalDateTime;
 import java.util.Map;
 import java.util.HashMap;
+import java.util.List;
+import java.util.ArrayList;
 
 public final class DataRepository {
-    private final Map<LocalDateTime, MarketDataInput> damPrices = new HashMap<>();
 
-    public void saveDamPrice(MarketDataInput point) {
+    private final List<Map<LocalDateTime, MarketDataInput>> points = new ArrayList<>();
+
+    public DataRepository() {
+        for (int i = 0; i < 6; i++) {
+            points.add(new HashMap<>());
+        }
+    }
+
+    public int findByType(final String name) {
+        if (name == null) {
+            return -1;
+        }
+
+        switch (name) {
+            case "DAM_PRICE":
+                return 0;
+            case "DAM_PRICE_PREDICTION":
+                return 1;
+            case "GRID_LOAD":
+                return 2;
+            case "GRID_LOAD_PREDICTION":
+                return 3;
+            case "IMBALANCE_PRICE":
+                return 4;
+            case "IMBALANCE_VOLUME":
+                return 5;
+            default:
+                return -1;
+        }
+    }
+
+    public void save(final MarketDataInput point) {
+        int idx = findByType(point.id());
+        if (idx == -1) {
+            return;
+        }
+
         String startTime = point.interval().split("-")[0].trim();
         LocalDateTime start = LocalDateTime.parse(point.date() + "T" + startTime);
-        damPrices.put(start, point);
+
+        points.get(idx).put(start, point);
     }
 
-    public MarketDataInput findDamPrice(LocalDateTime start) {
-        return damPrices.get(start);
+    public MarketDataInput find(final String type, final LocalDateTime start) {
+        int idx = findByType(type);
+        if (idx == -1) {
+            return null;
+        }
+
+        return points.get(idx).get(start);
     }
+
 }
