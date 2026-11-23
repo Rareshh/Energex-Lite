@@ -1,0 +1,192 @@
+package command;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import fileio.CommandInput;
+import repository.DataRepository;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+// Processing all the commands in input order
+public final class CommandProcessor {
+    private static final ObjectMapper MAPPER = new ObjectMapper();
+
+    public ArrayNode process(final List<CommandInput> commands) {
+        ArrayNode output = MAPPER.createArrayNode();
+
+        boolean importData = false;
+        DataRepository repository = new DataRepository();
+
+        for (var command : commands) {
+            String name = command.getCommand();
+
+            switch (name) {
+                case "startImport":
+                    importData = true;
+                    break;
+
+                case "stopImport":
+                    importData = false;
+                    break;
+
+                case "import":
+                    if (importData) {
+                        commandImport(command, repository, output);
+                    }
+                    break;
+
+                case "patch":
+                    break;
+
+                case "get":
+                    commandGet(command, repository, output);
+                    break;
+            }
+        }
+
+        return output;
+    }
+
+    // Implemented the Import command
+    private void commandImport(final CommandInput command, final DataRepository repository, final ArrayNode output) {
+        for (var point : command.getParameters().getData()) {
+            String message = null;
+
+            if ("DAM_PRICE".equals(point.id())) {
+                Double price = point.priceAmount();
+
+                if (price == null) {
+                    message = "PriceAmount is null; interval skipped.";
+                } else if (price < -500 || price > 4000) {
+                    message = "PriceAmount " + price + " is outside the market range [-500, 4000] EUR/MWh; interval skipped.";
+                } else {
+                    repository.save(point);
+                    continue;
+                }
+            } else if ("DAM_PRICE_PREDICTION".equals(point.id())) {
+                Double predictedPrice = point.predictedPriceEurMwh();
+                Double probability = point.spikeProbability();
+
+                if (predictedPrice == null) {
+                    message = "PredictedPriceEurMwh is null; interval skipped.";
+                } else if (predictedPrice < -500 || predictedPrice > 4000) {
+                    message = "PredictedPriceEurMwh " + predictedPrice + " is outside the market range [-500, 4000] EUR/MWh; interval skipped.";
+                } else if (probability == null) {
+                    message = "SpikeProbability is null; interval skipped.";
+                } else if (probability < 0.0 || probability > 1.0) {
+                    message = "SpikeProbability " + probability + " is outside the valid range [0.0, 1.0]; interval skipped.";
+                } else {
+                    repository.save(point);
+                    continue;
+                }
+            } else if ("GRID_LOAD_PREDICTION".equals(point.id())) {
+                var quantity = point.quantity();
+                Double reservesRequiredMW = point.reservesRequiredMW();
+
+                if (quantity == null) {
+                    message = "Quantity is null; interval skipped.";
+                } else if (quantity.signum() < 0) {
+                    message = "Quantity " + quantity + " is below the minimum allowed value 0; interval skipped.";
+                } else if (reservesRequiredMW == null) {
+                    message = "ReservesRequiredMW is null; interval skipped.";
+                } else if (reservesRequiredMW <= 0) {
+                    message = "ReservesRequiredMW " + reservesRequiredMW + " is not positive; interval skipped.";
+                } else {
+                    repository.save(point);
+                    continue;
+                }
+            } else {
+                continue;
+            }
+
+            // Building the output of the command
+            String[] times = point.interval().split("-");
+            String startTime = times[0].trim();
+            String endTime = times[1].trim();
+
+            LocalDateTime start = LocalDateTime.parse(point.date() + "T" + startTime);
+            int minutesSinceMidnight = start.getHour() * 60 + start.getMinute();
+
+            var warning = MAPPER.createObjectNode();
+            warning.put("command", command.getCommand());
+            warning.put("timestamp", command.getTimestamp());
+            warning.put("status", "WARNING");
+            warning.put("id", point.id());
+            warning.put("date", point.date());
+            warning.put("interval", startTime + " - " + endTime);
+            warning.put("intervalIndex", minutesSinceMidnight / 15 + 1);
+            warning.put("message", message);
+
+            output.add(warning);
+        }
+    }
+
+    // Implemented the Get command
+    private void commandGet(final CommandInput command, final DataRepository repository, final ArrayNode output) {
+        var parameters = command.getParameters();
+        String target = parameters.getTarget();
+        String type = parameters.getDataType();
+
+        LocalDateTime to;
+        LocalDateTime from;
+
+        if (target != null) {
+            from = LocalDateTime.parse(target);
+            to = from.plusMinutes(15);
+        } else {
+            from = LocalDateTime.parse(parameters.getStart());
+            to = LocalDateTime.parse(parameters.getEnd());
+        }
+
+        var response = MAPPER.createObjectNode();
+        response.put("command", "get");
+        response.put("timestamp", command.getTimestamp());
+        response.put("from", from.toString());
+        response.put("to", to.toString());
+
+        if ("DAM_PRICE_PREDICTION".equals(type) && "FREE".equals(parameters.getClientTier())) {
+            response.put("status", "ERROR");
+            response.put("message", "Access denied: DAM_PRICE_PREDICTION requires PREMIUM subscription.");
+            output.add(response);
+            return;
+        }
+
+        var day = response.putArray("data").addObject();
+        day.put("id", parameters.getDataType());
+        day.put("date", from.toLocalDate().toString());
+        var intervals = day.putArray("data");
+
+        for (LocalDateTime current = from; current.isBefore(to); current = current.plusMinutes(15)) {
+            var point = repository.find(type, current);
+            if (point == null) {
+                continue;
+            }
+
+            LocalDateTime intervalEnd = current.plusMinutes(15);
+            int minutesSinceMidnight = current.getHour() * 60 + current.getMinute();
+
+            var interval = intervals.addObject();
+            interval.put("interval", current.toLocalTime() + " - " + intervalEnd.toLocalTime());
+            interval.put("intervalIndex", minutesSinceMidnight / 15 + 1);
+            if ("DAM_PRICE".equals(type)) {
+                interval.put("priceAmount", point.priceAmount());
+            } else if ("DAM_PRICE_PREDICTION".equals(type)) {
+                interval.put("predictedPriceEurMwh", point.predictedPriceEurMwh());
+                interval.put("spikeProbability", point.spikeProbability());
+            } else if ("GRID_LOAD_PREDICTION".equals(type)) {
+                interval.put("quantity", point.quantity());
+            }
+        }
+
+        if (intervals.isEmpty()) {
+            response.put("status", "WARNING");
+            response.putNull("data");
+            response.put("message", "Data is not yet available. Try again later.");
+        } else {
+            response.put("status", "SUCCESS");
+        }
+
+        output.add(response);
+    }
+}

@@ -10,6 +10,7 @@ import java.util.ArrayList;
 
 public final class DataRepository {
 
+    // Each data type has its own map
     private final List<Map<LocalDateTime, MarketDataInput>> points = new ArrayList<>();
 
     public DataRepository() {
@@ -18,6 +19,7 @@ public final class DataRepository {
         }
     }
 
+    // Returns the index of the map for the given data type
     public int findByType(final String name) {
         if (name == null) {
             return -1;
@@ -41,6 +43,7 @@ public final class DataRepository {
         }
     }
 
+    // Saves a point by its data type and interval start time
     public void save(final MarketDataInput point) {
         int idx = findByType(point.id());
         if (idx == -1) {
@@ -53,6 +56,7 @@ public final class DataRepository {
         points.get(idx).put(start, point);
     }
 
+    // Finds a point by its data type and interval start time
     public MarketDataInput find(final String type, final LocalDateTime start) {
         int idx = findByType(type);
         if (idx == -1) {
