@@ -43,6 +43,9 @@ public final class CommandProcessor {
                 case "get":
                     commandGet(command, repository, output);
                     break;
+
+                default:
+                    break;
             }
         }
 
@@ -50,7 +53,8 @@ public final class CommandProcessor {
     }
 
     // Implemented the Import command
-    private void commandImport(final CommandInput command, final DataRepository repository, final ArrayNode output) {
+    private void commandImport(final CommandInput command, final DataRepository repository,
+                               final ArrayNode output) {
         for (var point : command.getParameters().getData()) {
             String message = null;
 
@@ -60,7 +64,8 @@ public final class CommandProcessor {
                 if (price == null) {
                     message = "PriceAmount is null; interval skipped.";
                 } else if (price < -500 || price > 4000) {
-                    message = "PriceAmount " + price + " is outside the market range [-500, 4000] EUR/MWh; interval skipped.";
+                    message = "PriceAmount " + price + " is outside the market range "
+                            + "[-500, 4000] " + "EUR/MWh; " + "interval skipped.";
                 } else {
                     repository.save(point);
                     continue;
@@ -72,11 +77,13 @@ public final class CommandProcessor {
                 if (predictedPrice == null) {
                     message = "PredictedPriceEurMwh is null; interval skipped.";
                 } else if (predictedPrice < -500 || predictedPrice > 4000) {
-                    message = "PredictedPriceEurMwh " + predictedPrice + " is outside the market range [-500, 4000] EUR/MWh; interval skipped.";
+                    message = "PredictedPriceEurMwh " + predictedPrice + " is outside the "
+                            + "market range [-500, 4000] EUR/MWh; interval skipped.";
                 } else if (probability == null) {
                     message = "SpikeProbability is null; interval skipped.";
                 } else if (probability < 0.0 || probability > 1.0) {
-                    message = "SpikeProbability " + probability + " is outside the valid range [0.0, 1.0]; interval skipped.";
+                    message = "SpikeProbability " + probability + " is outside the valid "
+                            + "range [0.0, 1.0]; interval skipped.";
                 } else {
                     repository.save(point);
                     continue;
@@ -88,11 +95,13 @@ public final class CommandProcessor {
                 if (quantity == null) {
                     message = "Quantity is null; interval skipped.";
                 } else if (quantity.signum() < 0) {
-                    message = "Quantity " + quantity + " is below the minimum allowed value 0; interval skipped.";
+                    message = "Quantity " + quantity + " is below the minimum allowed "
+                            + "value 0; interval skipped.";
                 } else if (reservesRequiredMW == null) {
                     message = "ReservesRequiredMW is null; interval skipped.";
                 } else if (reservesRequiredMW <= 0) {
-                    message = "ReservesRequiredMW " + reservesRequiredMW + " is not positive; interval skipped.";
+                    message = "ReservesRequiredMW " + reservesRequiredMW + " is not "
+                            + "positive; interval skipped.";
                 } else {
                     repository.save(point);
                     continue;
@@ -103,18 +112,40 @@ public final class CommandProcessor {
                 if (quantity == null) {
                     message = "Quantity is null; interval skipped.";
                 } else if (quantity.signum() < 0) {
-                    message = "Quantity " + quantity + " is below the minimum allowed value 0; interval skipped.";
+                    message = "Quantity " + quantity + " is below the minimum allowed value 0;"
+                             + " interval skipped.";
                 } else {
                     String startTime = point.interval().split("-")[0].trim();
                     LocalDateTime start = LocalDateTime.parse(point.date() + "T" + startTime);
                     var prev = repository.findPrevious(point.id(), start);
 
-                    if (prev != null && quantity.subtract(prev.quantity()).abs().compareTo(BigDecimal.valueOf(10000)) > 0) {
-                        message = "Quantity change exceeds 10000 MW compared with the previous interval; interval skipped.";
+                    if (prev != null
+                            && quantity.subtract(prev.quantity()).abs()
+                            .compareTo(BigDecimal.valueOf(10000)) > 0) {
+                        message = "Quantity change exceeds 10000 MW compared with "
+                                + "the previous interval; interval skipped.";
                     } else {
                         repository.save(point);
                         continue;
                     }
+                }
+            } else if ("IMBALANCE_PRICE".equals(point.id())) {
+                Double positivePrice = point.positiveImbalancePrice();
+                Double negativePrice = point.negativeImbalancePrice();
+
+                if (positivePrice == null) {
+                    message = "PositiveImbalancePrice is null; interval skipped.";
+                } else if (Math.abs(positivePrice) > 15000) {
+                    message = "PositiveImbalancePrice " + positivePrice
+                            + " exceeds the maximum allowed value 15000 EUR/MWh; interval skipped.";
+                } else if (negativePrice == null) {
+                    message = "NegativeImbalancePrice is null; interval skipped.";
+                } else if (Math.abs(negativePrice) > 15000) {
+                    message = "NegativeImbalancePrice " + negativePrice
+                            + " exceeds the maximum allowed value 15000 EUR/MWh; interval skipped.";
+                } else {
+                    repository.save(point);
+                    continue;
                 }
             } else {
                 continue;
@@ -143,7 +174,8 @@ public final class CommandProcessor {
     }
 
     // Implemented the Get command
-    private void commandGet(final CommandInput command, final DataRepository repository, final ArrayNode output) {
+    private void commandGet(final CommandInput command, final DataRepository repository,
+                            final ArrayNode output) {
         var parameters = command.getParameters();
         String target = parameters.getTarget();
         String type = parameters.getDataType();
@@ -167,7 +199,8 @@ public final class CommandProcessor {
 
         if ("DAM_PRICE_PREDICTION".equals(type) && "FREE".equals(parameters.getClientTier())) {
             response.put("status", "ERROR");
-            response.put("message", "Access denied: DAM_PRICE_PREDICTION requires PREMIUM subscription.");
+            response.put("message", "Access denied: DAM_PRICE_PREDICTION requires"
+                    + " PREMIUM subscription.");
             output.add(response);
             return;
         }
@@ -177,7 +210,8 @@ public final class CommandProcessor {
         day.put("date", from.toLocalDate().toString());
         var intervals = day.putArray("data");
 
-        for (LocalDateTime current = from; current.isBefore(to); current = current.plusMinutes(15)) {
+        for (LocalDateTime current = from; current.isBefore(to);
+                current = current.plusMinutes(15)) {
             var point = repository.find(type, current);
             if (point == null) {
                 continue;
@@ -198,6 +232,9 @@ public final class CommandProcessor {
                 interval.put("quantity", point.quantity());
             } else if ("GRID_LOAD".equals(type)) {
                 interval.put("quantity", point.quantity());
+            } else if ("IMBALANCE_PRICE".equals(type)) {
+                interval.put("positiveImbalancePrice", point.positiveImbalancePrice());
+                interval.put("negativeImbalancePrice", point.negativeImbalancePrice());
             }
         }
 
