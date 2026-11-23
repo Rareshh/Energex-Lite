@@ -66,6 +66,7 @@ public final class DataRepository {
         return points.get(idx).get(start);
     }
 
+    // Finds the most recent stored point that starts before the given interval
     public MarketDataInput findPrevious(final String type, final LocalDateTime start) {
         int idx = findByType(type);
         if (idx == -1) {
@@ -88,4 +89,27 @@ public final class DataRepository {
         return pointByType.get(prevStart);
     }
 
+    // Searches the start of the latest stored interval or null if none exist
+    public LocalDateTime findLatestStart(final String type) {
+        int idx = findByType(type);
+        if (idx == -1) {
+            return null;
+        }
+
+        LocalDateTime latest = null;
+        for (LocalDateTime current : points.get(idx).keySet()) {
+            if (latest == null || current.isAfter(latest)) {
+                latest = current;
+            }
+        }
+
+        return latest;
+    }
+
+    public void remove(final String type, final LocalDateTime start) {
+        int idx = findByType(type);
+        if (idx != -1) {
+            points.get(idx).remove(start);
+        }
+    }
 }
