@@ -147,6 +147,24 @@ public final class CommandProcessor {
                     repository.save(point);
                     continue;
                 }
+            } else if ("IMBALANCE_VOLUME".equals(point.id())) {
+                Double positiveVolume = point.positiveImbalanceVol();
+                Double negativeVolume = point.negativeImbalanceVol();
+
+                if (positiveVolume == null) {
+                    message = "PositiveImbalanceVol is null; interval skipped.";
+                } else if (positiveVolume < 0) {
+                    message = "PositiveImbalanceVol " + positiveVolume
+                            + " is below the minimum allowed value 0; interval skipped.";
+                } else if (negativeVolume == null) {
+                    message = "NegativeImbalanceVol is null; interval skipped.";
+                } else if (negativeVolume < 0) {
+                    message = "NegativeImbalanceVol " + negativeVolume
+                            + " is below the minimum allowed value 0; interval skipped.";
+                } else {
+                    repository.save(point);
+                    continue;
+                }
             } else {
                 continue;
             }
@@ -235,6 +253,9 @@ public final class CommandProcessor {
             } else if ("IMBALANCE_PRICE".equals(type)) {
                 interval.put("positiveImbalancePrice", point.positiveImbalancePrice());
                 interval.put("negativeImbalancePrice", point.negativeImbalancePrice());
+            } else if ("IMBALANCE_VOLUME".equals(type)) {
+                interval.put("positiveImbalanceVol", point.positiveImbalanceVol());
+                interval.put("negativeImbalanceVol", point.negativeImbalanceVol());
             }
         }
 
