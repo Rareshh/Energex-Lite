@@ -38,6 +38,8 @@ public final class CommandProcessor {
                     break;
 
                 case "patch":
+                    // Patch uses the same rules as import to validate and save points
+                    commandImport(command, repository, output);
                     break;
 
                 case "get":
@@ -223,16 +225,26 @@ public final class CommandProcessor {
             return;
         }
 
-        var day = response.putArray("data").addObject();
-        day.put("id", parameters.getDataType());
-        day.put("date", from.toLocalDate().toString());
-        var intervals = day.putArray("data");
+        var days = response.putArray("data");
+        String currentDay = null;
+        ArrayNode intervals = null;
 
         for (LocalDateTime current = from; current.isBefore(to);
                 current = current.plusMinutes(15)) {
             var point = repository.find(type, current);
             if (point == null) {
                 continue;
+            }
+
+            // Start a new group when the next point is from a different day
+            String date = current.toLocalDate().toString();
+
+            if (!date.equals(currentDay)) {
+                var day = days.addObject();
+                day.put("id", type);
+                day.put("date", date);
+                intervals = day.putArray("data");
+                currentDay = date;
             }
 
             LocalDateTime intervalEnd = current.plusMinutes(15);
@@ -259,7 +271,7 @@ public final class CommandProcessor {
             }
         }
 
-        if (intervals.isEmpty()) {
+        if (days.isEmpty()) {
             response.put("status", "WARNING");
             response.putNull("data");
             response.put("message", "Data is not yet available. Try again later.");
