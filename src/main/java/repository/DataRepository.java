@@ -66,4 +66,26 @@ public final class DataRepository {
         return points.get(idx).get(start);
     }
 
+    public MarketDataInput findPrevious(final String type, final LocalDateTime start) {
+        int idx = findByType(type);
+        if (idx == -1) {
+            return null;
+        }
+
+        var pointByType = points.get(idx);
+        LocalDateTime prevStart = null;
+
+        for (LocalDateTime current : pointByType.keySet()) {
+            if (current.isBefore(start) && (prevStart == null || current.isAfter(prevStart))) {
+                prevStart = current;
+            }
+        }
+
+        if (prevStart == null) {
+            return null;
+        }
+
+        return pointByType.get(prevStart);
+    }
+
 }

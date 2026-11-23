@@ -7,6 +7,7 @@ import repository.DataRepository;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.math.BigDecimal;
 
 // Processing all the commands in input order
 public final class CommandProcessor {
@@ -96,6 +97,25 @@ public final class CommandProcessor {
                     repository.save(point);
                     continue;
                 }
+            } else if ("GRID_LOAD".equals(point.id())) {
+                var quantity = point.quantity();
+
+                if (quantity == null) {
+                    message = "Quantity is null; interval skipped.";
+                } else if (quantity.signum() < 0) {
+                    message = "Quantity " + quantity + " is below the minimum allowed value 0; interval skipped.";
+                } else {
+                    String startTime = point.interval().split("-")[0].trim();
+                    LocalDateTime start = LocalDateTime.parse(point.date() + "T" + startTime);
+                    var prev = repository.findPrevious(point.id(), start);
+
+                    if (prev != null && quantity.subtract(prev.quantity()).abs().compareTo(BigDecimal.valueOf(10000)) > 0) {
+                        message = "Quantity change exceeds 10000 MW compared with the previous interval; interval skipped.";
+                    } else {
+                        repository.save(point);
+                        continue;
+                    }
+                }
             } else {
                 continue;
             }
@@ -175,6 +195,8 @@ public final class CommandProcessor {
                 interval.put("predictedPriceEurMwh", point.predictedPriceEurMwh());
                 interval.put("spikeProbability", point.spikeProbability());
             } else if ("GRID_LOAD_PREDICTION".equals(type)) {
+                interval.put("quantity", point.quantity());
+            } else if ("GRID_LOAD".equals(type)) {
                 interval.put("quantity", point.quantity());
             }
         }
