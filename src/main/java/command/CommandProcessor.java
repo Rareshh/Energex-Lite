@@ -19,9 +19,12 @@ public final class CommandProcessor {
         boolean importData = false;
         DataRepository repository = new DataRepository();
 
+        Clock clock = new Clock();
+
         for (var command : commands) {
             String name = command.getCommand();
 
+            clock.advanceTo(command.getTimestamp());
             switch (name) {
                 case "startImport":
                     importData = true;
@@ -32,7 +35,7 @@ public final class CommandProcessor {
                     break;
 
                 case "import":
-                    if (importData) {
+                    if (importData && clock.isPublicationTime()) {
                         commandImport(command, repository, output);
                     }
                     break;

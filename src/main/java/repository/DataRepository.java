@@ -8,14 +8,26 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.ArrayList;
 
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import java.time.LocalDate;
+
 public final class DataRepository {
 
-    // Each data type has its own map
-    private final List<Map<LocalDateTime, MarketDataInput>> points = new ArrayList<>();
+    private final List<Map<LocalDate, DailyMarket>> documents = new ArrayList<>();
+    private final List<ObjectNode> templates = new ArrayList<>();
 
     public DataRepository() {
-        for (int i = 0; i < 6; i++) {
-            points.add(new HashMap<>());
+        TemplateLoader loader = new TemplateLoader();
+
+        templates.add(loader.load("dam_prices.json"));
+        templates.add(loader.load("dam_prices_prediction.json"));
+        templates.add(loader.load("grid_load.json"));
+        templates.add(loader.load("grid_load_prediction.json"));
+        templates.add(loader.load("imbalance_prices.json"));
+        templates.add(loader.load("imbalance_volumes.json"));
+
+        for (int i = 0; i < templates.size(); i++) {
+            documents.add(new HashMap<>());
         }
     }
 
@@ -43,7 +55,18 @@ public final class DataRepository {
         }
     }
 
-    // Saves a point by its data type and interval start time
+    private DailyMarket getDocument(final int idx, final LocalDate date) {
+        Map<LocalDate, DailyMarket> documentsByType = documents.get(idx);
+        DailyMarket document = documentsByType.get(date);
+
+        if (document == null) {
+            document = new DailyMarket(date, templates.get(idx));
+            documentsByType.put(date, document);
+        }
+
+        return document;
+    }
+
     public void save(final MarketDataInput point) {
         int idx = findByType(point.id());
         if (idx == -1) {
@@ -53,63 +76,61 @@ public final class DataRepository {
         String startTime = point.interval().split("-")[0].trim();
         LocalDateTime start = LocalDateTime.parse(point.date() + "T" + startTime);
 
-        points.get(idx).put(start, point);
+        DailyMarket document = getDocument(idx, start.toLocalDate());
+        document.savePoint(start, point);
     }
 
-    // Finds a point by its data type and interval start time
+    /** Finds the point for the given type and interval start. */
     public MarketDataInput find(final String type, final LocalDateTime start) {
         int idx = findByType(type);
         if (idx == -1) {
             return null;
         }
 
-        return points.get(idx).get(start);
-    }
-
-    // Finds the most recent stored point that starts before the given interval
-    public MarketDataInput findPrevious(final String type, final LocalDateTime start) {
-        int idx = findByType(type);
-        if (idx == -1) {
+        DailyMarket document = documents.get(idx).get(start.toLocalDate());
+        if (document == null) {
             return null;
         }
 
-        var pointByType = points.get(idx);
-        LocalDateTime prevStart = null;
+        return document.findPoint(start);
+    }
 
-        for (LocalDateTime current : pointByType.keySet()) {
-            if (current.isBefore(start) && (prevStart == null || current.isAfter(prevStart))) {
-                prevStart = current;
-            }
+    public void remove(final String type, final LocalDateTime start) {
+        int idx = findByType(type);
+        if (idx == -1) {
+            return;
         }
 
+        DailyMarket document = getDocument(idx, start.toLocalDate());
+        document.removePoint(start);
+    }
+
+    public MarketDataInput findPrevious(final String type, final LocalDateTime start) {
+        LocalDateTime prevStart = findLatestStartBefore(type, start);
         if (prevStart == null) {
             return null;
         }
-
-        return pointByType.get(prevStart);
+        return find(type, prevStart);
     }
 
-    // Searches the start of the latest stored interval or null if none exist
     public LocalDateTime findLatestStart(final String type) {
+        return findLatestStartBefore(type, LocalDateTime.MAX);
+    }
+
+    private LocalDateTime findLatestStartBefore(final String type, final LocalDateTime limit) {
         int idx = findByType(type);
         if (idx == -1) {
             return null;
         }
 
         LocalDateTime latest = null;
-        for (LocalDateTime current : points.get(idx).keySet()) {
-            if (latest == null || current.isAfter(latest)) {
+        for (DailyMarket document : documents.get(idx).values()) {
+            LocalDateTime current = document.findLatestPointStartBefore(limit);
+            if (current != null && (latest == null || current.isAfter(latest))) {
                 latest = current;
             }
         }
 
         return latest;
-    }
-
-    public void remove(final String type, final LocalDateTime start) {
-        int idx = findByType(type);
-        if (idx != -1) {
-            points.get(idx).remove(start);
-        }
     }
 }
