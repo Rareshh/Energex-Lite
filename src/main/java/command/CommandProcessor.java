@@ -7,12 +7,16 @@ import repository.DataRepository;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import java.math.BigDecimal;
+
+import validation.DataValidator;
+import validation.DataValidators;
 
 // Processing all the commands in input order
 public final class CommandProcessor {
     private static final ObjectMapper MAPPER = new ObjectMapper();
+    private final DataValidators dataValidators = new DataValidators();
 
+    // Processes commands in order and returns their output
     public ArrayNode process(final List<CommandInput> commands) {
         ArrayNode output = MAPPER.createArrayNode();
 
@@ -61,116 +65,15 @@ public final class CommandProcessor {
     private void commandImport(final CommandInput command, final DataRepository repository,
                                final ArrayNode output) {
         for (var point : command.getParameters().getData()) {
-            String message = null;
+            // Select the validation rules for this point's data type
+            DataValidator validator = dataValidators.findByType(point.id());
+            if (validator == null) {
+                continue;
+            }
 
-            if ("DAM_PRICE".equals(point.id())) {
-                Double price = point.priceAmount();
-
-                if (price == null) {
-                    message = "PriceAmount is null; interval skipped.";
-                } else if (price < -500 || price > 4000) {
-                    message = "PriceAmount " + price + " is outside the market range "
-                            + "[-500, 4000] " + "EUR/MWh; " + "interval skipped.";
-                } else {
-                    repository.save(point);
-                    continue;
-                }
-            } else if ("DAM_PRICE_PREDICTION".equals(point.id())) {
-                Double predictedPrice = point.predictedPriceEurMwh();
-                Double probability = point.spikeProbability();
-
-                if (predictedPrice == null) {
-                    message = "PredictedPriceEurMwh is null; interval skipped.";
-                } else if (predictedPrice < -500 || predictedPrice > 4000) {
-                    message = "PredictedPriceEurMwh " + predictedPrice + " is outside the "
-                            + "market range [-500, 4000] EUR/MWh; interval skipped.";
-                } else if (probability == null) {
-                    message = "SpikeProbability is null; interval skipped.";
-                } else if (probability < 0.0 || probability > 1.0) {
-                    message = "SpikeProbability " + probability + " is outside the valid "
-                            + "range [0.0, 1.0]; interval skipped.";
-                } else {
-                    repository.save(point);
-                    continue;
-                }
-            } else if ("GRID_LOAD_PREDICTION".equals(point.id())) {
-                var quantity = point.quantity();
-                Double reservesRequiredMW = point.reservesRequiredMW();
-
-                if (quantity == null) {
-                    message = "Quantity is null; interval skipped.";
-                } else if (quantity.signum() < 0) {
-                    message = "Quantity " + quantity + " is below the minimum allowed "
-                            + "value 0; interval skipped.";
-                } else if (reservesRequiredMW == null) {
-                    message = "ReservesRequiredMW is null; interval skipped.";
-                } else if (reservesRequiredMW <= 0) {
-                    message = "ReservesRequiredMW " + reservesRequiredMW + " is not "
-                            + "positive; interval skipped.";
-                } else {
-                    repository.save(point);
-                    continue;
-                }
-            } else if ("GRID_LOAD".equals(point.id())) {
-                var quantity = point.quantity();
-
-                if (quantity == null) {
-                    message = "Quantity is null; interval skipped.";
-                } else if (quantity.signum() < 0) {
-                    message = "Quantity " + quantity + " is below the minimum allowed value 0;"
-                             + " interval skipped.";
-                } else {
-                    String startTime = point.interval().split("-")[0].trim();
-                    LocalDateTime start = LocalDateTime.parse(point.date() + "T" + startTime);
-                    var prev = repository.findPrevious(point.id(), start);
-
-                    if (prev != null
-                            && quantity.subtract(prev.quantity()).abs()
-                            .compareTo(BigDecimal.valueOf(10000)) > 0) {
-                        message = "Quantity change exceeds 10000 MW compared with "
-                                + "the previous interval; interval skipped.";
-                    } else {
-                        repository.save(point);
-                        continue;
-                    }
-                }
-            } else if ("IMBALANCE_PRICE".equals(point.id())) {
-                Double positivePrice = point.positiveImbalancePrice();
-                Double negativePrice = point.negativeImbalancePrice();
-
-                if (positivePrice == null) {
-                    message = "PositiveImbalancePrice is null; interval skipped.";
-                } else if (Math.abs(positivePrice) > 15000) {
-                    message = "PositiveImbalancePrice " + positivePrice
-                            + " exceeds the maximum allowed value 15000 EUR/MWh; interval skipped.";
-                } else if (negativePrice == null) {
-                    message = "NegativeImbalancePrice is null; interval skipped.";
-                } else if (Math.abs(negativePrice) > 15000) {
-                    message = "NegativeImbalancePrice " + negativePrice
-                            + " exceeds the maximum allowed value 15000 EUR/MWh; interval skipped.";
-                } else {
-                    repository.save(point);
-                    continue;
-                }
-            } else if ("IMBALANCE_VOLUME".equals(point.id())) {
-                Double positiveVolume = point.positiveImbalanceVol();
-                Double negativeVolume = point.negativeImbalanceVol();
-
-                if (positiveVolume == null) {
-                    message = "PositiveImbalanceVol is null; interval skipped.";
-                } else if (positiveVolume < 0) {
-                    message = "PositiveImbalanceVol " + positiveVolume
-                            + " is below the minimum allowed value 0; interval skipped.";
-                } else if (negativeVolume == null) {
-                    message = "NegativeImbalanceVol is null; interval skipped.";
-                } else if (negativeVolume < 0) {
-                    message = "NegativeImbalanceVol " + negativeVolume
-                            + " is below the minimum allowed value 0; interval skipped.";
-                } else {
-                    repository.save(point);
-                    continue;
-                }
-            } else {
+            String message = validator.validate(point, repository);
+            if (message == null) {
+                repository.save(point);
                 continue;
             }
 

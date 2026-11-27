@@ -15,9 +15,11 @@ final class DailyMarket {
     private final MarketDataInput[] points;
     private final long intervalMinutes;
 
+    // Creates a daily document from its template
     DailyMarket(final LocalDate date, final ObjectNode template) {
         this.date = date;
 
+        // Copy the template so each day can have its own period start and end
         metadata = template.deepCopy();
         JsonNode templatePoints = metadata.remove("points");
         points = new MarketDataInput[templatePoints.size()];
@@ -31,6 +33,7 @@ final class DailyMarket {
         metadata.put("periodEnd", periodEnd.toString());
     }
 
+    // Finds the array position for an interval start
     private int findPointIndex(final LocalDateTime start) {
         if (!date.equals(start.toLocalDate()) || start.getSecond() != 0 || start.getNano() != 0) {
             return -1;
@@ -41,6 +44,7 @@ final class DailyMarket {
             return -1;
         }
 
+        // The first delivery interval is stored at index zero
         int index = (int) (minutesSinceMidnight / intervalMinutes);
         if (index >= points.length) {
             return -1;
@@ -48,6 +52,7 @@ final class DailyMarket {
         return index;
     }
 
+    // Stores a point in its interval slot
     void savePoint(final LocalDateTime start, final MarketDataInput point) {
         int index = findPointIndex(start);
         if (index != -1) {
@@ -55,6 +60,7 @@ final class DailyMarket {
         }
     }
 
+    // Returns the point stored at the given interval
     MarketDataInput findPoint(final LocalDateTime start) {
         int index = findPointIndex(start);
         if (index == -1) {
@@ -63,6 +69,7 @@ final class DailyMarket {
         return points[index];
     }
 
+    // Removes the point stored at the given interval
     void removePoint(final LocalDateTime start) {
         int index = findPointIndex(start);
         if (index != -1) {
@@ -70,6 +77,7 @@ final class DailyMarket {
         }
     }
 
+    // Finds the latest stored interval before the given time
     LocalDateTime findLatestPointStartBefore(final LocalDateTime limit) {
         for (int index = points.length - 1; index >= 0; index--) {
             if (points[index] == null) {

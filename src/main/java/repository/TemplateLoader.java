@@ -10,6 +10,7 @@ import java.nio.file.Path;
 final class TemplateLoader {
     private final ObjectMapper mapper = new ObjectMapper();
 
+    // Reads a template from a JSON file
     ObjectNode load(final String file) {
         Path path = Path.of("template", file);
 

@@ -13,9 +13,11 @@ import java.time.LocalDate;
 
 public final class DataRepository {
 
+    // Each data type has a map of documents indexed by date
     private final List<Map<LocalDate, DailyMarket>> documents = new ArrayList<>();
     private final List<ObjectNode> templates = new ArrayList<>();
 
+    // Loads the templates and prepares storage for each data type
     public DataRepository() {
         TemplateLoader loader = new TemplateLoader();
 
@@ -55,10 +57,12 @@ public final class DataRepository {
         }
     }
 
+    // Returns the daily document, creating it if needed
     private DailyMarket getDocument(final int idx, final LocalDate date) {
         Map<LocalDate, DailyMarket> documentsByType = documents.get(idx);
         DailyMarket document = documentsByType.get(date);
 
+        // Create the daily document from its template the first time we need to write to it
         if (document == null) {
             document = new DailyMarket(date, templates.get(idx));
             documentsByType.put(date, document);
@@ -67,6 +71,7 @@ public final class DataRepository {
         return document;
     }
 
+    // Saves a data point in its daily document
     public void save(final MarketDataInput point) {
         int idx = findByType(point.id());
         if (idx == -1) {
@@ -80,7 +85,7 @@ public final class DataRepository {
         document.savePoint(start, point);
     }
 
-    /** Finds the point for the given type and interval start. */
+    //Finds the point for the given type and interval start
     public MarketDataInput find(final String type, final LocalDateTime start) {
         int idx = findByType(type);
         if (idx == -1) {
@@ -95,6 +100,7 @@ public final class DataRepository {
         return document.findPoint(start);
     }
 
+    // Removes a point from its daily document
     public void remove(final String type, final LocalDateTime start) {
         int idx = findByType(type);
         if (idx == -1) {
@@ -105,6 +111,7 @@ public final class DataRepository {
         document.removePoint(start);
     }
 
+    // Finds the most recent point before the given interval
     public MarketDataInput findPrevious(final String type, final LocalDateTime start) {
         LocalDateTime prevStart = findLatestStartBefore(type, start);
         if (prevStart == null) {
@@ -113,10 +120,12 @@ public final class DataRepository {
         return find(type, prevStart);
     }
 
+    // Returns the start time of the latest stored point
     public LocalDateTime findLatestStart(final String type) {
         return findLatestStartBefore(type, LocalDateTime.MAX);
     }
 
+    // Finds the latest stored interval before a time limit
     private LocalDateTime findLatestStartBefore(final String type, final LocalDateTime limit) {
         int idx = findByType(type);
         if (idx == -1) {
